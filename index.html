@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ms. Thúy · Hán ngữ 1 - Bài 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .flip-card { background-color: transparent; width: 100%; height: 420px; perspective: 1500px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; border-radius: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .flipped { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 2rem; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; }
+        .card-front { background: white; border: 2px solid #fef3c7; }
+        .card-back { background: #fffcf5; transform: rotateY(180deg); text-align: left; border: 2px solid #fbbf24; }
+        .audio-btn { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fbbf24; color: white; border: none; cursor: pointer; transition: all 0.2s; }
+        .counter-badge { position: absolute; top: 1.5rem; right: 1.5rem; background: #f8fafc; padding: 0.25rem 0.75rem; border-radius: 999px; font-family: monospace; font-weight: bold; color: #94a3b8; border: 1px solid #e2e8f0; font-size: 0.875rem; }
+        .choice-btn { width: 100%; text-align: left; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 1rem; margin-bottom: 0.5rem; transition: all 0.2s; font-weight: 600; }
+        .choice-btn:hover { border-color: #fbbf24; background: #fffdf5; }
+        .choice-btn.correct { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+        .choice-btn.wrong { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+        .feedback-correct { border: 3px solid #22c55e !important; background-color: #f0fdf4; }
+        .feedback-wrong { border: 3px solid #ef4444 !important; background-color: #fef2f2; }
+        .info-box { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen antialiased font-sans">
+
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <div id="homeSection">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-black text-amber-600 uppercase">Chinese with Ms. Thúy</h1>
+                <p class="text-slate-500 font-medium italic">Bài 3: Hán ngữ 1 · Luyện tập tổng hợp</p>
+            </div>
+
+            <div class="flip-card mb-8" onclick="document.getElementById('cardInner').classList.toggle('flipped')">
+                <div class="flip-card-inner" id="cardInner">
+                    <div class="card-front">
+                        <div id="cardCounterFront" class="counter-badge">1/21</div>
+                        <div class="text-7xl font-bold text-slate-800 mb-4" id="frontHanzi">学</div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="text-2xl text-amber-600 font-semibold" id="frontPinyin">xué</span>
+                            <button onclick="event.stopPropagation(); speak(vocabulary[currentIndex].hanzi)" class="audio-btn shadow-md"><i class="fas fa-volume-up"></i></button>
+                        </div>
+                    </div>
+                    <div class="card-back">
+                        <div id="cardCounterBack" class="counter-badge">1/21</div>
+                        <h3 class="text-2xl font-bold text-amber-700 mb-4" id="backMeaning">Học</h3>
+                        <div class="space-y-4 p-5 bg-white rounded-2xl border border-amber-100 shadow-sm">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ví dụ:</p>
+                            <p class="text-xl font-bold text-slate-800" id="exChinese">我学汉语。</p>
+                            <p class="text-md text-amber-600 font-medium italic" id="exPinyin">Wǒ xué Hànyǔ.</p>
+                            <p class="text-sm text-slate-600" id="exMeaning">Tôi học tiếng Trung.</p>
+                            <button onclick="event.stopPropagation(); speak(vocabulary[currentIndex].example_ch)" class="audio-btn mt-2 shadow-sm"><i class="fas fa-comment-dots"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="prevCard()" class="bg-white p-4 rounded-2xl font-bold text-slate-600 border shadow-sm active:scale-95 transition">Trước</button>
+                <button onclick="nextCard()" class="bg-white p-4 rounded-2xl font-bold text-slate-600 border shadow-sm active:scale-95 transition">Sau</button>
+                <button onclick="openQuiz()" class="col-span-2 bg-slate-800 text-white p-5 rounded-2xl font-black shadow-lg hover:bg-black transition uppercase tracking-widest">Bắt đầu Quiz</button>
+            </div>
+        </div>
+
+        <div id="quizSection" class="hidden">
+            <div id="quizContainer" class="bg-white rounded-3xl p-6 shadow-xl border-2 border-slate-100 min-h-[550px] flex flex-col transition-all">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="quizTypeLabel" class="bg-amber-100 text-amber-700 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest">Loại bài tập</span>
+                    <span id="quizProgress" class="text-slate-400 font-mono text-sm">0/0</span>
+                </div>
+                <div id="questionArea" class="flex-1 text-center flex flex-col justify-center"></div>
+                <div id="quickInfo" class="hidden info-box mt-4 p-5 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p id="infoHanzi" class="text-2xl font-bold text-slate-800"></p>
+                            <p id="infoPinyin" class="text-amber-600 font-medium italic"></p>
+                            <p id="infoMeaning" class="text-slate-600 text-sm mt-1"></p>
+                        </div>
+                        <button id="infoAudioBtn" class="audio-btn scale-75 shadow-sm"><i class="fas fa-volume-up"></i></button>
+                    </div>
+                </div>
+                <div class="mt-6"><button id="checkBtn" onclick="handleQuizStep()" class="w-full bg-amber-500 text-white py-4 rounded-2xl font-bold text-lg shadow-md">Kiểm tra</button></div>
+            </div>
+        </div>
+
+        <div id="resultSection" class="hidden bg-white rounded-3xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-black text-slate-800 uppercase">Kết quả luyện tập</h2>
+                <p id="scoreDisplay" class="text-6xl font-black text-amber-600 my-4">0/0</p>
+                <div id="mistakeContainer" class="hidden text-left mt-8">
+                    <p class="text-rose-500 font-bold mb-4 uppercase text-xs border-b pb-2">Từ/Câu cần ôn lại:</p>
+                    <div id="mistakeList" class="space-y-3 max-h-[300px] overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-slate-800 text-white py-5 rounded-2xl font-bold uppercase tracking-widest">Học lại</button>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { hanzi: "学", pinyin: "xué", meaning: "Học", example_ch: "我学汉语", example_py: "Wǒ xué Hànyǔ", example_vn: "Tôi học tiếng Trung" },
+            { hanzi: "英语", pinyin: "Yīngyǔ", meaning: "Tiếng Anh", example_ch: "英语很难", example_py: "Yīngyǔ hěn nán", example_vn: "Tiếng Anh rất khó" },
+            { hanzi: "阿拉伯语", pinyin: "Ālābó yǔ", meaning: "Tiếng Ả Rập", example_ch: "ta会说阿拉伯语", example_py: "Tā huì shuō ālābó yǔ", example_vn: "Cô ấy biết nói tiếng Ả Rập" },
+            { hanzi: "德语", pinyin: "Déyǔ", meaning: "Tiếng Đức", example_ch: "我不会说德语", example_py: "Wǒ bú huì shuō Déyǔ", example_vn: "Tôi không biết nói tiếng Đức" },
+            { hanzi: "俄语", pinyin: "Éyǔ", meaning: "Tiếng Nga", example_ch: "我不喜欢学俄语", example_py: "Wǒ bù xǐhuan xué Èyǔ", example_vn: "Tôi không thích học tiếng Nga" },
+            { hanzi: "法语", pinyin: "Fǎyǔ", meaning: "Tiếng Pháp", example_ch: "她在学法语", example_py: "Tā zàixué Fǎyǔ", example_vn: "Cô ấy đang học tiếng Pháp" },
+            { hanzi: "韩国语", pinyin: "Hánguó yǔ", meaning: "Tiếng Hàn Quốc", example_ch: "我会学韩国语", example_py: "Wǒ huì xué Hánguó yǔ", example_vn: "Tôi sẽ học tiếng Hàn Quốc" },
+            { hanzi: "日语", pinyin: "Rìyǔ", meaning: "Tiếng Nhật", example_ch: "他想学日语", example_py: "Tā xiǎng xué Rìyǔ", example_vn: "Anh ấy muốn học tiếng Nhật" },
+            { hanzi: "西班牙语", pinyin: "Xībānyá yǔ", meaning: "Tiếng Tây Ban Nha", example_ch: "他们在学西班牙语", example_py: "Tāmen zàixué Xībānyá yǔ", example_vn: "Họ đang học tiếng Tây Ban Nha" },
+            { hanzi: "对", pinyin: "duì", meaning: "Đúng, được", example_ch: "对了", example_py: "Duìle", example_vn: "Đúng rồi" },
+            { hanzi: "明天", pinyin: "míngtiān", meaning: "Ngày mai", example_ch: "明天见", example_py: "Míngtiān jiàn!", example_vn: "Ngày mai gặp" },
+            { hanzi: "见", pinyin: "jiàn", meaning: "Gặp", example_ch: "我想见 him", example_py: "Wǒ xiǎng jiàn tā", example_vn: "Tôi muốn gặp anh ấy" },
+            { hanzi: "去", pinyin: "qù", meaning: "Đi, đến", example_ch: "他去 supermarket", example_py: "Tā qù chāoshì", example_vn: "Cậu ấy đi siêu thị" },
+            { hanzi: "邮局", pinyin: "yóujú", meaning: "Bưu điện", example_ch: "他去邮局寄信", example_py: "Tā qù yóujú jì xìn", example_vn: "Anh ấy đến bưu điện gửi thư" },
+            { hanzi: "寄", pinyin: "jì", meaning: "Gửi", example_ch: "他给妈妈寄信", example_py: "Tā gěi māma jì xìn", example_vn: "Cậu ấy gửi thư cho mẹ" },
+            { hanzi: "银行", pinyin: "yínháng", meaning: "Ngân hàng", example_ch: "附近的银行在哪儿", example_py: "Fùjìn de yínháng zài nǎr?", example_vn: "Ngân hàng gần đây ở đâu?" },
+            { hanzi: "取", pinyin: "qǔ", meaning: "Rút, nhấc", example_ch: "他去银行取钱", example_py: "Tā qù yínháng qǔ qián", example_vn: "Cậu ấy đến ngân hàng rút tiền" },
+            { hanzi: "钱", pinyin: "qián", meaning: "Tiền", example_ch: "一斤苹果多少钱", example_py: "Yī jīn píngguǒ duōshao qián?", example_vn: "1 cân táo bao nhiêu tiền?" },
+            { hanzi: "六", pinyin: "liù", meaning: "Sáu (6)", example_ch: "我的妹妹六岁", example_py: "Wǒ de mèimei liù suì", example_vn: "Em gái tôi 6 tuổi" },
+            { hanzi: "七", pinyin: "qī", meaning: "Bảy (7)", example_ch: "我有七本小说", example_py: "Wǒ yǒu qī běn xiǎoshuō", example_vn: "Tôi có 7 cuốn tiểu thuyết" },
+            { hanzi: "九", pinyin: "jiǔ", meaning: "Chín (9)", example_ch: "现在是九点", example_py: "Xiànzài shì jiǔ diǎn", example_vn: "Bây giờ là 9 giờ" }
+        ];
+
+        let currentIndex = 0, quizList = [], quizIdx = 0, isChecking = true, score = 0, mistakes = [];
+        const sCorrect = new Audio('https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3');
+        const sWrong = new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3');
+
+        function speak(text) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.8; window.speechSynthesis.speak(u); }
+
+        function updateFlashcard() {
+            const item = vocabulary[currentIndex];
+            const total = vocabulary.length;
+            const currentNum = currentIndex + 1;
+
+            // Cập nhật nội dung
+            document.getElementById('frontHanzi').innerText = item.hanzi;
+            document.getElementById('frontPinyin').innerText = item.pinyin;
+            document.getElementById('backMeaning').innerText = item.meaning;
+            document.getElementById('exChinese').innerText = item.example_ch;
+            document.getElementById('exPinyin').innerText = item.example_py;
+            document.getElementById('exMeaning').innerText = item.example_vn;
+            
+            // Cập nhật số thứ tự (1/21, 2/21...)
+            document.getElementById('cardCounterFront').innerText = `${currentNum}/${total}`;
+            document.getElementById('cardCounterBack').innerText = `${currentNum}/${total}`;
+            
+            document.getElementById('cardInner').classList.remove('flipped');
+        }
+
+        function nextCard() { currentIndex = (currentIndex + 1) % vocabulary.length; updateFlashcard(); }
+        function prevCard() { currentIndex = (currentIndex - 1 + vocabulary.length) % vocabulary.length; updateFlashcard(); }
+
+        // Mở Quiz và các hàm logic giữ nguyên như yêu cầu trước của bạn
+        function openQuiz() {
+            quizList = []; score = 0; quizIdx = 0; mistakes = [];
+            const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+            const third = Math.floor(shuffled.length / 3);
+            shuffled.forEach((item, i) => {
+                if (i < third) quizList.push({ type: 'dictation', data: item });
+                else if (i < third * 2) quizList.push({ type: 'multiple', data: item });
+                else quizList.push({ type: 'translate', data: item });
+            });
+            quizList.sort(() => Math.random() - 0.5);
+            document.getElementById('homeSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizList[quizIdx];
+            const area = document.getElementById('questionArea');
+            document.getElementById('quizProgress').innerText = `${quizIdx + 1}/${quizList.length}`;
+            document.getElementById('quickInfo').classList.add('hidden');
+            document.getElementById('quizContainer').className = "bg-white rounded-3xl p-6 shadow-xl border-2 border-slate-100 min-h-[550px] flex flex-col transition-all";
+            isChecking = true;
+            document.getElementById('checkBtn').innerText = "Kiểm tra";
+            document.getElementById('checkBtn').classList.remove('hidden');
+
+            if (q.type === 'dictation') {
+                document.getElementById('quizTypeLabel').innerText = "Nghe âm thanh viết chữ Hán";
+                area.innerHTML = `
+                    <div class="mb-8"><button onclick="speak('${q.data.hanzi}')" class="w-24 h-24 bg-amber-100 text-amber-600 rounded-full text-4xl shadow-inner"><i class="fas fa-volume-up"></i></button></div>
+                    <input type="text" id="qInput" class="w-full border-b-4 border-slate-200 p-4 text-center text-4xl font-bold outline-none focus:border-amber-400" placeholder="?" autofocus autocomplete="off">
+                `;
+                setTimeout(() => speak(q.data.hanzi), 500);
+            } else if (q.type === 'multiple') {
+                document.getElementById('quizTypeLabel').innerText = "Chọn chữ Hán điền vào chỗ trống";
+                const displaySentence = q.data.example_ch.replace(q.data.hanzi, " (____) ");
+                const options = [q.data.hanzi, ...vocabulary.filter(v => v.hanzi !== q.data.hanzi).sort(() => Math.random() - 0.5).slice(0, 3).map(v => v.hanzi)].sort(() => Math.random() - 0.5);
+                area.innerHTML = `
+                    <p class="text-slate-400 text-xs mb-2 uppercase">Câu hỏi:</p>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-8">${displaySentence}</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${options.map(opt => `<button onclick="checkChoice(this, '${opt}')" class="choice-btn">${opt}</button>`).join('')}
+                    </div>
+                `;
+                document.getElementById('checkBtn').classList.add('hidden');
+            } else {
+                document.getElementById('quizTypeLabel').innerText = "Dịch từ tiếng Việt sang chữ Hán";
+                area.innerHTML = `
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-2">Nghĩa tiếng Việt:</p>
+                    <h2 class="text-4xl font-black text-slate-800 mb-8">${q.data.meaning}</h2>
+                    <input type="text" id="qInput" class="w-full border-b-4 border-slate-200 p-4 text-center text-4xl font-bold outline-none focus:border-amber-400" placeholder="?" autofocus autocomplete="off">
+                `;
+            }
+            if(document.getElementById('qInput')) {
+                document.getElementById('qInput').onkeypress = (e) => { if(e.key === 'Enter') handleQuizStep(); };
+                document.getElementById('qInput').focus();
+            }
+        }
+
+        function checkChoice(btn, selected) {
+            const q = quizList[quizIdx];
+            const allBtns = document.querySelectorAll('.choice-btn');
+            allBtns.forEach(b => b.disabled = true);
+            if (selected === q.data.hanzi) {
+                btn.classList.add('correct');
+                sCorrect.play(); score++;
+                document.getElementById('quizContainer').classList.add('feedback-correct');
+            } else {
+                btn.classList.add('wrong');
+                allBtns.forEach(b => { if(b.innerText === q.data.hanzi) b.classList.add('correct'); });
+                sWrong.play(); mistakes.push(q);
+                document.getElementById('quizContainer').classList.add('feedback-wrong');
+            }
+            showInfo(q);
+        }
+
+        function handleQuizStep() {
+            if (isChecking) {
+                const q = quizList[quizIdx];
+                const input = document.getElementById('qInput');
+                if(!input) return;
+                if (input.value.trim() === q.data.hanzi) {
+                    sCorrect.play(); score++;
+                    document.getElementById('quizContainer').classList.add('feedback-correct');
+                } else {
+                    sWrong.play(); mistakes.push(q);
+                    document.getElementById('quizContainer').classList.add('feedback-wrong');
+                }
+                showInfo(q);
+            } else {
+                quizIdx++;
+                if (quizIdx < quizList.length) showQuestion();
+                else showFinalResult();
+            }
+        }
+
+        function showInfo(q) {
+            const infoBox = document.getElementById('quickInfo');
+            isChecking = false;
+            document.getElementById('checkBtn').innerText = "Tiếp theo";
+            document.getElementById('checkBtn').classList.remove('hidden');
+            if(document.getElementById('qInput')) document.getElementById('qInput').disabled = true;
+            infoBox.classList.remove('hidden');
+            document.getElementById('infoHanzi').innerText = q.data.hanzi;
+            document.getElementById('infoPinyin').innerText = q.data.pinyin;
+            document.getElementById('infoMeaning').innerText = q.data.meaning;
+            const toRead = (q.type === 'multiple') ? q.data.example_ch : q.data.hanzi;
+            document.getElementById('infoAudioBtn').onclick = () => speak(toRead);
+            speak(toRead);
+        }
+
+        function showFinalResult() {
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+            document.getElementById('scoreDisplay').innerText = `${score}/${quizList.length}`;
+            if (mistakes.length > 0) {
+                document.getElementById('mistakeContainer').classList.remove('hidden');
+                const list = document.getElementById('mistakeList');
+                list.innerHTML = "";
+                const uniqueMistakes = [...new Map(mistakes.map(m => [m.data.hanzi, m.data])).values()];
+                uniqueMistakes.forEach(item => {
+                    list.innerHTML += `<div class="p-4 bg-slate-50 rounded-2xl border-l-4 border-rose-400 flex justify-between items-center mb-2 shadow-sm">
+                        <div><span class="font-bold text-slate-800 text-lg">${item.hanzi}</span><span class="text-amber-600 italic text-sm ml-2">${item.pinyin}</span><br><span class="text-xs text-slate-500">${item.meaning}</span></div>
+                        <button onclick="speak('${item.hanzi}')" class="text-amber-500 text-xl p-2"><i class="fas fa-volume-up"></i></button>
+                    </div>`;
+                });
+            }
+        }
+        
+        updateFlashcard();
+    </script>
+</body>
+</html>
